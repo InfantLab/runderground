@@ -1,0 +1,8 @@
+deploy.tar
+dist/
+.review/
+.photos/
+site/photos/
+node_modules/
+*.gpx
+.env*

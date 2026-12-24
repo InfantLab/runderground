@@ -1,0 +1,14 @@
+{
+  "name": "runderground",
+  "private": true,
+  "type": "module",
+  "description": "Static site for Runderground: running home to Brixton from every London Underground station",
+  "scripts": {
+    "build": "node build.mjs",
+    "photos": "node photos.mjs list",
+    "review": "node photos.mjs review"
+  },
+  "dependencies": {
+    "sharp": "^0.34.5"
+  }
+}
