@@ -1,6 +1,6 @@
 // Build dist/ from the vault tracker, run pages, goals, GPX files and TfL data.  Run: node build.mjs
 import fs from 'fs';import os from 'os';import path from 'path';import {LINES,stations,lineFeatures,order} from './tfl.mjs';import{exportPicks}from'./photos.mjs';
-const H=os.homedir(),V=H+'/brain/1_Projects/runderground',X=H+'/OneDrive/Library/running/runderground';
+const H=os.homedir(),V=H+'/brain/2_Areas/runderground',X=H+'/OneDrive/Library/running/runderground';
 process.chdir(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/,'$1')));
 const shots=await exportPicks();
 const read=f=>fs.readFileSync(f,'utf8'),facts=JSON.parse(read('facts.json'));

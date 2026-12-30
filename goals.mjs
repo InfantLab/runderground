@@ -1,7 +1,7 @@
 // One-off repair: derive line, zone and name-based goals from TfL data; hand-fix the rest.
 import fs from 'fs';import os from 'os';
 import {stations} from './tfl.mjs';
-const F=os.homedir()+'/brain/1_Projects/runderground/data/sub-goals.json';
+const F=os.homedir()+'/brain/2_Areas/runderground/data/sub-goals.json';
 const G=JSON.parse(fs.readFileSync(F,'utf8')),all=Object.keys(stations).sort();
 const by=f=>all.filter(n=>f(n,stations[n])),word=w=>n=>n.split(/[\s-]/).some(x=>x.startsWith(w));
 const S={};

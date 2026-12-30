@@ -30,9 +30,9 @@ The build reads these from fixed paths under the home folder, so a clone alone c
 
 | Input | Path |
 |---|---|
-| Run tracker | `~/brain/1_Projects/runderground/stats/tube-runs-tracker.md` |
-| Run pages | `~/brain/1_Projects/runderground/notes/` |
-| Achievement lists | `~/brain/1_Projects/runderground/data/sub-goals.json` |
+| Run tracker | `~/brain/2_Areas/runderground/stats/tube-runs-tracker.md` |
+| Run pages | `~/brain/2_Areas/runderground/notes/` |
+| Achievement lists | `~/brain/2_Areas/runderground/data/sub-goals.json` |
 | GPS tracks, `NNN_YYYY-MM-DD_station-name.gpx` | `~/OneDrive/Library/running/runderground/` |
 | Original photos | `~/OneDrive/Gallery/Camera/` and the other folders listed in `photos.mjs` |
 
