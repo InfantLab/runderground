@@ -1,0 +1,7 @@
+# Settings for block. Nothing secret goes in this file: the repo is public.
+RUNDERGROUND_VAULT=/srv/brain/2_Areas/runderground
+RUNDERGROUND_TRACKS=/home/caddy/.local/share/runderground/tracks
+RUNDERGROUND_PHOTOS=/home/caddy/.local/share/runderground/photos
+RUNDERGROUND_REMOTE=onedrive:
+RUNDERGROUND_CAPROVER=captain-01
+RUNDERGROUND_NOTIFY=/home/caddy/assistant/bin/notify

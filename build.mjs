@@ -1,6 +1,5 @@
 // Build dist/ from the vault tracker, run pages, goals, GPX files and TfL data.  Run: node build.mjs
-import fs from 'fs';import os from 'os';import path from 'path';import {LINES,stations,lineFeatures,order} from './tfl.mjs';import{exportPicks}from'./photos.mjs';
-const H=os.homedir(),V=H+'/brain/2_Areas/runderground',X=H+'/OneDrive/Library/running/runderground';
+import fs from 'fs';import path from 'path';import {LINES,stations,lineFeatures,order} from './tfl.mjs';import{exportPicks}from'./photos.mjs';import{VAULT as V,TRACKS as X,TRACK_FILE}from'./paths.mjs';
 process.chdir(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/,'$1')));
 const shots=await exportPicks();
 const read=f=>fs.readFileSync(f,'utf8'),facts=JSON.parse(read('facts.json'));
@@ -10,14 +9,14 @@ function simplify(p,tol=4){const k=Math.cos(51.5*Math.PI/180)*111195,q=p.map(([x
     for(let m=i+1;m<j;m++){const[x,y]=q[m],t=L?Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/L)):0,d=Math.hypot(x-x1-t*dx,y-y1-t*dy);if(d>b){b=d;at=m}}
     if(b>tol){keep.add(at);st.push([i,at],[at,j])}}
   return[...keep].sort((a,b)=>a-b).map(i=>[+p[i][0].toFixed(5),+p[i][1].toFixed(5)])}
-const gpx=Object.fromEntries(fs.readdirSync(X).filter(f=>/^\d{3}_.*gpx$/.test(f)).map(f=>[f.slice(0,3),f]));
+const gpx=Object.fromEntries(fs.readdirSync(X).filter(f=>TRACK_FILE.test(f)).map(f=>[f.slice(0,3),f]));
 const runs=read(V+'/stats/tube-runs-tracker.md').split(/\n### (?=\d{3}\. )/).slice(1).map(b=>{
   const n=b.slice(0,3),f=k=>(b.match(new RegExp(`\\*\\*${k}:\\*\\* *([^\\n]*)`))||[,''])[1].trim();
   const name=b.match(/^\d+\. (.*?)(?: - lost my wallet.*?)? - \d{4}-/)[1],date=b.match(/ - (\d{4}-\d\d-\d\d)/)[1];
   if(!stations[name])throw Error('station? '+name);if(!gpx[n])throw Error('no gpx '+n);
   const pts=[...read(X+'/'+gpx[n]).matchAll(/<trkpt lat="([^"]+)" lon="([^"]+)"/g)].map(m=>[+m[2],+m[1]]);
   const note=`${V}/notes/${date}-${gpx[n].slice(15,-4)}.md`;let[fact,src]=facts[n]||[];
-  if(!fact&&fs.existsSync(note)){const t=read(note);fact=t.match(/One-liner:\*\* *(.+)/)?.[1];src=t.match(/Source:\*\* *(\S+)/)?.[1]}
+  if(!fact&&fs.existsSync(note)){const t=read(note);fact=t.match(/One-liner:\*\* *(\S.*)/)?.[1];src=t.match(/Source:\*\* *(\S+)/)?.[1]}
   if(src&&!src.startsWith('http'))src='https://en.wikipedia.org/wiki/'+src;
   return{n,name,date,km:parseFloat(f('Distance')),time:f('Time'),pace:f('Pace').replace(/ ?\/km/,''),fact,src,photos:shots[n]||[],said:said[n],lines:stations[name].lines,path:simplify(pts)}}).sort((a,b)=>a.n-b.n);
 const done=new Set(runs.map(r=>r.name));

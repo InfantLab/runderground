@@ -1,12 +1,10 @@
 // Match phone photos to runs by time. PXL_ filenames and GPX times are both UTC.
-import fs from 'fs';import os from 'os';
-const H=os.homedir()+'/OneDrive',X=H+'/Library/running/runderground',PAD=10*60e3;
-const SRC=['Gallery/Camera','Pictures/Uploads','Pictures/Camera Roll','Pictures/Camera'].map(d=>`${H}/${d}`);
+import fs from 'fs';import{PHOTOS as SRC,TRACKS as X,TRACK_FILE}from'./paths.mjs';const PAD=10*60e3;
 const when=f=>{const m=f.match(/^PXL_(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)(\d\d)\d{3}.*\.(jpe?g|heic)$/i);return m?Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6]):null};
 const walk=d=>!fs.existsSync(d)?[]:fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(/^20\d\d|^\d\d$/.test(e.name)?walk(`${d}/${e.name}`):[]):[`${d}/${e.name}`]);
 export function match(){
   const seen=new Set(),all=SRC.flatMap(walk).map(p=>({p,f:p.split('/').pop()})).map(x=>({...x,t:when(x.f)})).filter(x=>x.t&&!seen.has(x.f)&&seen.add(x.f)).sort((a,b)=>a.t-b.t);
-  return fs.readdirSync(X).filter(f=>/^\d{3}_.*gpx$/.test(f)).sort().map(f=>{
+  return fs.readdirSync(X).filter(f=>TRACK_FILE.test(f)).sort().map(f=>{
     const s=fs.readFileSync(`${X}/${f}`,'utf8'),pts=[...s.matchAll(/<trkpt lat="([^"]+)" lon="([^"]+)"[\s\S]*?<time>([^<]+)/g)].map(m=>({x:+m[2],y:+m[1],t:Date.parse(m[3])}));
     const a=pts[0].t,b=pts.at(-1).t;
     const ph=all.filter(x=>x.t>=a-PAD&&x.t<=b+PAD).map(x=>{const q=pts.reduce((m,p)=>Math.abs(p.t-x.t)<Math.abs(m.t-x.t)?p:m);return{f:x.f,p:x.p,t:x.t,pos:[+q.x.toFixed(5),+q.y.toFixed(5)]}});

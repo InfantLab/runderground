@@ -17,6 +17,9 @@ There are 272 stations, named as TfL names them. The achievements (lines, zones,
 | File | What it does |
 |---|---|
 | `build.mjs` | Builds `dist/` from the inputs below |
+| `import.mjs` | Adds new OpenTracks runs: track, tracker entry and draft run page |
+| `update.mjs`, `block/` | Import, rebuild and publish in one go; the timer that runs it on block |
+| `paths.mjs` | Where the private inputs live |
 | `photos.mjs`, `review.html` | Match phone photos to runs by time, and pick which to publish |
 | `tfl.mjs`, `data/tfl/` | Station and line data from TfL |
 | `facts.json` | Station facts for runs whose notes page has none |
@@ -26,7 +29,7 @@ There are 272 stations, named as TfL names them. The achievements (lines, zones,
 
 ## Inputs that are not in this repo
 
-The build reads these from fixed paths under the home folder, so a clone alone can't rebuild the page:
+The build reads these from outside the repo, so a clone alone can't rebuild the page. These are the default paths; environment variables in `paths.mjs` override them:
 
 | Input | Path |
 |---|---|
@@ -43,6 +46,25 @@ The build stops with an error if a run in the tracker has no GPX file, or if a p
     npm install
     node build.mjs
 
+## Automatic updates
+
+A timer on block runs `update.mjs` every half hour. It pulls this repo, imports new runs, rebuilds the site and publishes it if anything changed. So a new run, a photo pick pushed to this repo, or a code change all reach the site without anyone publishing by hand.
+
+- A run is imported if OpenTracks named it `#runderground NNN Station` (a dash is fine). Anything recorded after reaching home is cut off.
+- A run is held back, with a message to Caspar, if the station isn't recognised or has been run already, or if the track doesn't start at the station and finish at home. To let one through: `node import.mjs <folder holding the file> --force NNN`.
+- Distances and times come from the track, and are within about 1% of Strava's.
+- New runs go up without photos, and without a station fact until one is added to the run page or `facts.json`.
+- It never publishes fewer runs than are already on the site.
+
+New files are read from `~/.local/state/runderground/inbox`. `RUNDERGROUND_FETCH` can hold a command that fills that folder (it gets the path as `$INBOX`).
+
+Install on block, from `/home/caddy/projects/runderground`:
+
+    systemctl --user link $PWD/block/runderground-update.service
+    systemctl --user enable --now $PWD/block/runderground-update.timer
+
+See what it did: `journalctl --user -u runderground-update`. Try it without publishing: `node update.mjs --dry-run`.
+
 ## Photos
 
 `photos.mjs` finds phone photos taken from 10 minutes before to 10 minutes after each run. `PXL_` filenames and GPX times are both UTC, so no clock correction is needed.
@@ -51,9 +73,9 @@ The build stops with an error if a run in the tracker has no GPX file, or if a p
 - `node photos.mjs review`: review page at http://localhost:8766. Clicks save to `picks.json`.
 - `node build.mjs` turns the picks into resized copies without metadata, in the run log and as map pins.
 
-Only picked photos are published. After adding a run: start the review, let Caspar pick, then build and publish.
+Only picked photos are published. After adding a run: start the review, let Caspar pick, then commit and push `picks.json`; block publishes it.
 
-## Publish
+## Publish by hand
 
 CapRover app `runderground` on `captmonkey` (login: `caprover login`).
 

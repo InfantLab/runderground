@@ -1,0 +1,13 @@
+[Unit]
+Description=Runderground: import new runs, rebuild and publish the site
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/caddy/projects/runderground
+Environment=PATH=/opt/nodejs/bin:/home/caddy/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/home/caddy/projects/runderground/block/env
+TimeoutStartSec=30min
+ExecStartPre=-/usr/bin/git pull --ff-only --quiet
+ExecStartPre=/usr/bin/env npm install --no-audit --no-fund --prefer-offline --silent
+ExecStart=/usr/bin/env node update.mjs

@@ -1,0 +1,9 @@
+[Unit]
+Description=Runderground site update, every half hour
+
+[Timer]
+OnCalendar=*:12,42
+Persistent=true
+
+[Install]
+WantedBy=timers.target
