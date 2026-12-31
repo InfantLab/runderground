@@ -21,9 +21,13 @@ function getPhotos(){ // only the picked ones, and only if they aren't here yet
 
 const files=d=>fs.readdirSync(d,{recursive:true}).map(String).filter(f=>fs.statSync(path.join(d,f)).isFile()).sort();
 function deploy(){run('tar',['-cf','deploy.tar','captain-definition','Dockerfile','dist']);
+  // An app token never expires and only works for this app; without one, fall back to the saved login. The token travels in the environment, not on the command line.
+  const key=E.CAPROVER_APP_TOKEN,args=key?['deploy']:['deploy','-n',MACHINE,'-a','runderground','-t','deploy.tar'],env=key?{...E,CAPROVER_URL:E.CAPROVER_URL||'https://captain.onemonkey.org',CAPROVER_APP:'runderground',CAPROVER_TAR_FILE:'./deploy.tar'}:E;
   return new Promise((ok,no)=>{ // the caprover CLI crashes on Node 26 if its input is closed, so give it an open pipe
-    const p=spawn('caprover',['deploy','-n',MACHINE,'-a','runderground','-t','deploy.tar'],{stdio:['pipe','inherit','inherit']}),t=setTimeout(()=>p.kill(),10*60e3);
-    p.on('error',no).on('exit',c=>{clearTimeout(t);c===0?ok():no(Error('caprover deploy failed, code '+c))})})}
+    const p=spawn('caprover',args,{stdio:['pipe','pipe','pipe'],env,shell:process.platform==='win32'}),t=setTimeout(()=>{why='CapRover took more than 5 minutes';p.kill()},5*60e3);let why;
+    const see=d=>{process.stdout.write(d);if(/not valid anymore|login again/i.test(d)){why='the CapRover login has expired';p.kill()}}; // it would wait for a password for ever
+    p.stdout.on('data',see);p.stderr.on('data',see);
+    p.on('error',no).on('exit',c=>{clearTimeout(t);c===0&&!why?ok():no(Error(why||'caprover deploy failed, code '+c))})})}
 async function live(html){for(let i=0;i<12;i++){if(await fetch(SITE,{cache:'no-store'}).then(r=>r.text(),()=>'')===html)return true;await new Promise(r=>setTimeout(r,5000))}return false}
 
 try{

@@ -58,6 +58,8 @@ A timer on block runs `update.mjs` every half hour. It pulls this repo, imports 
 
 New files are read from `~/.local/state/runderground/inbox`. `RUNDERGROUND_FETCH` can hold a command that fills that folder (it gets the path as `$INBOX`).
 
+Publishing needs an app token, because CapRover logins expire. In CapRover, open the `runderground` app, then Deployment, then Enable App Token. Run `block/set-token.ps1` on CODER and paste it in; that stores it on block, outside this repo, and starts the timer.
+
 Install on block, from `/home/caddy/projects/runderground`:
 
     systemctl --user link $PWD/block/runderground-update.service
