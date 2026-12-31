@@ -58,7 +58,7 @@ A timer on block runs `update.mjs` every half hour. It pulls this repo, imports 
 
 `block/fetch-drive.py` copies new files from the Google Drive folder OpenTracks exports to into `~/.local/state/runderground/inbox`. It uses block's existing Google login, read-only. The account and folder are in `~/.config/runderground/drive.env` on block, not here.
 
-Publishing needs an app token, because CapRover logins expire. In CapRover, open the `runderground` app, then Deployment, then Enable App Token. Run `block/set-token.ps1` on CODER and paste it in; that stores it on block, outside this repo, and starts the timer.
+Publishing needs an app token, because CapRover logins expire. In CapRover, open the `runderground` app, then Deployment, then Enable App Token. Save it in Bitwarden Secrets Manager as `runderground/caprover-token`, in the project block reads. The job reads it on every publish.
 
 Install on block, from `/home/caddy/projects/runderground`:
 

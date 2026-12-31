@@ -6,3 +6,6 @@ RUNDERGROUND_REMOTE=onedrive:
 RUNDERGROUND_CAPROVER=captain-01
 RUNDERGROUND_NOTIFY=/home/caddy/assistant/bin/notify
 RUNDERGROUND_FETCH="python3 block/fetch-drive.py"
+# The name of the secret, not the secret
+RUNDERGROUND_TOKEN_SECRET=runderground/caprover-token
+RUNDERGROUND_SECRET_HELPER=/home/caddy/assistant/bin/secret

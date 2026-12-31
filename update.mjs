@@ -20,9 +20,14 @@ function getPhotos(){ // only the picked ones, and only if they aren't here yet
   run('rclone',['copy',REMOTE+'Gallery/Camera',PHOTOS[0],'--filter-from',list]);console.log('photos fetched:',need.length-want().length,'of',need.length)}
 
 const files=d=>fs.readdirSync(d,{recursive:true}).map(String).filter(f=>fs.statSync(path.join(d,f)).isFile()).sort();
+function token(){ // read afresh each time, so changing it in Bitwarden is enough
+  if(!E.RUNDERGROUND_TOKEN_SECRET)return E.CAPROVER_APP_TOKEN;let t='';
+  try{t=execFileSync(E.RUNDERGROUND_SECRET_HELPER,[E.RUNDERGROUND_TOKEN_SECRET],{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:60e3}).trim()}
+  catch(e){if(!/secret not found/.test(String(e.stderr)))throw Error('could not read Bitwarden Secrets Manager')}
+  if(!t)throw Error(`the CapRover app token is not in Bitwarden Secrets Manager yet. Add it as ${E.RUNDERGROUND_TOKEN_SECRET}`);return t}
 function deploy(){run('tar',['-cf','deploy.tar','captain-definition','Dockerfile','dist']);
   // An app token never expires and only works for this app; without one, fall back to the saved login. The token travels in the environment, not on the command line.
-  const key=E.CAPROVER_APP_TOKEN,args=key?['deploy']:['deploy','-n',MACHINE,'-a','runderground','-t','deploy.tar'],env=key?{...E,CAPROVER_URL:E.CAPROVER_URL||'https://captain.onemonkey.org',CAPROVER_APP:'runderground',CAPROVER_TAR_FILE:'./deploy.tar'}:E;
+  const key=token(),args=key?['deploy']:['deploy','-n',MACHINE,'-a','runderground','-t','deploy.tar'],env=key?{...E,CAPROVER_URL:E.CAPROVER_URL||'https://captain.onemonkey.org',CAPROVER_APP:'runderground',CAPROVER_TAR_FILE:'./deploy.tar'}:E;
   return new Promise((ok,no)=>{ // the caprover CLI crashes on Node 26 if its input is closed, so give it an open pipe
     const p=spawn('caprover',args,{stdio:['pipe','pipe','pipe'],env,shell:process.platform==='win32'}),t=setTimeout(()=>{why='CapRover took more than 5 minutes';p.kill()},5*60e3);let why;
     const see=d=>{process.stdout.write(d);if(/not valid anymore|login again/i.test(d)){why='the CapRover login has expired';p.kill()}}; // it would wait for a password for ever
