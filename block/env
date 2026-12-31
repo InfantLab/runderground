@@ -5,3 +5,4 @@ RUNDERGROUND_PHOTOS=/home/caddy/.local/share/runderground/photos
 RUNDERGROUND_REMOTE=onedrive:
 RUNDERGROUND_CAPROVER=captain-01
 RUNDERGROUND_NOTIFY=/home/caddy/assistant/bin/notify
+RUNDERGROUND_FETCH="python3 block/fetch-drive.py"

@@ -31,7 +31,7 @@ function deploy(){run('tar',['-cf','deploy.tar','captain-definition','Dockerfile
 async function live(html){for(let i=0;i<12;i++){if(await fetch(SITE,{cache:'no-store'}).then(r=>r.text(),()=>'')===html)return true;await new Promise(r=>setTimeout(r,5000))}return false}
 
 try{
-  if(E.RUNDERGROUND_FETCH)run('sh',['-c',E.RUNDERGROUND_FETCH],{env:{...E,INBOX}}); // puts new OpenTracks files in $INBOX
+  if(E.RUNDERGROUND_FETCH)console.log(run('sh',['-c',E.RUNDERGROUND_FETCH],{env:{...E,INBOX}}).trim()||'no new files in Drive'); // puts new OpenTracks files in $INBOX
   if(REMOTE)run('rclone',['copy',REMOTE+'Library/running/runderground',TRACKS,'--include','/[0-9][0-9][0-9]_*.gpx']);
   const saveTrack=f=>{if(REMOTE)run('rclone',['copyto',path.join(TRACKS,f),`${REMOTE}Library/running/runderground/${f}`])};
   const {added,held}=dry?{added:[],held:[]}:importRuns(INBOX,{saveTrack});

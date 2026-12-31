@@ -56,7 +56,7 @@ A timer on block runs `update.mjs` every half hour. It pulls this repo, imports 
 - New runs go up without photos, and without a station fact until one is added to the run page or `facts.json`.
 - It never publishes fewer runs than are already on the site.
 
-New files are read from `~/.local/state/runderground/inbox`. `RUNDERGROUND_FETCH` can hold a command that fills that folder (it gets the path as `$INBOX`).
+`block/fetch-drive.py` copies new files from the Google Drive folder OpenTracks exports to into `~/.local/state/runderground/inbox`. It uses block's existing Google login, read-only. The account and folder are in `~/.config/runderground/drive.env` on block, not here.
 
 Publishing needs an app token, because CapRover logins expire. In CapRover, open the `runderground` app, then Deployment, then Enable App Token. Run `block/set-token.ps1` on CODER and paste it in; that stores it on block, outside this repo, and starts the timer.
 
