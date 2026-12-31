@@ -20,7 +20,7 @@ const runs=read(V+'/stats/tube-runs-tracker.md').split(/\n### (?=\d{3}\. )/).sli
   if(src&&!src.startsWith('http'))src='https://en.wikipedia.org/wiki/'+src;
   return{n,name,date,km:parseFloat(f('Distance')),time:f('Time'),pace:f('Pace').replace(/ ?\/km/,''),fact,src,photos:shots[n]||[],said:said[n],lines:stations[name].lines,path:simplify(pts)}}).sort((a,b)=>a.n-b.n);
 const done=new Set(runs.map(r=>r.name));
-const goals=JSON.parse(read(V+'/data/sub-goals.json')).sub_goals.map(g=>({id:g.id,name:g.name,cat:g.id==='victoria-line'?'line':g.category,badge:g.badge,desc:g.description,st:g.id==='alphabet'?g.stations.map(x=>done.has(x)?x:([...done].sort().find(d=>d[0]===x[0])||x)):g.stations}));
+const goals=JSON.parse(read('data/sub-goals.json')).sub_goals.map(g=>({id:g.id,name:g.name,cat:g.id==='victoria-line'?'line':g.category,badge:g.badge,desc:g.description,st:g.id==='alphabet'?g.stations.map(x=>done.has(x)?x:([...done].sort().find(d=>d[0]===x[0])||x)):g.stations}));
 for(const g of goals)if(g.cat==='line'){const o=order(g.id==='victoria-line'?'victoria':g.id.slice(5));g.st.sort((a,b)=>o.indexOf(a)-o.indexOf(b))}
 const data={runs,goals,lines:LINES,stations:Object.fromEntries(Object.entries(stations).map(([k,s])=>[k,[+s.lon.toFixed(5),+s.lat.toFixed(5),s.lines]])),tube:{type:'FeatureCollection',features:lineFeatures},total:272,home:runs.at(-1).path.at(-1)};
 fs.mkdirSync('dist',{recursive:true});for(const f of fs.readdirSync('dist'))fs.rmSync('dist/'+f,{recursive:true,force:true});fs.cpSync('site','dist',{recursive:true});

@@ -22,6 +22,7 @@ There are 272 stations, named as TfL names them. The achievements (lines, zones,
 | `paths.mjs` | Where the private inputs live |
 | `photos.mjs`, `review.html` | Match phone photos to runs by time, and pick which to publish |
 | `tfl.mjs`, `data/tfl/` | Station and line data from TfL |
+| `data/sub-goals.json` | The achievement lists |
 | `facts.json` | Station facts for runs whose notes page has none |
 | `picks.json` | Photos chosen for each run, main photo first |
 | `goals.mjs` | One-off repair (2026-12-23) that derived line, zone and name-based goals from TfL data |
@@ -35,7 +36,6 @@ The build reads these from outside the repo, so a clone alone can't rebuild the 
 |---|---|
 | Run tracker | `~/brain/2_Areas/runderground/stats/tube-runs-tracker.md` |
 | Run pages | `~/brain/2_Areas/runderground/notes/` |
-| Achievement lists | `~/brain/2_Areas/runderground/data/sub-goals.json` |
 | GPS tracks, `NNN_YYYY-MM-DD_station-name.gpx` | `~/OneDrive/Library/running/runderground/` |
 | Original photos | `~/OneDrive/Gallery/Camera/` and the other folders listed in `photos.mjs` |
 
