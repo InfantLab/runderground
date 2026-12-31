@@ -5,7 +5,8 @@ import {importRuns} from './import.mjs';import {picks} from './photos.mjs';impor
 process.chdir(path.dirname(fileURLToPath(import.meta.url)));
 const E=process.env,dry=process.argv.includes('--dry-run'),STATE=E.RUNDERGROUND_STATE||os.homedir()+'/.local/state/runderground',INBOX=STATE+'/inbox',STATEFILE=STATE+'/state.json';
 const REMOTE=E.RUNDERGROUND_REMOTE,SITE='https://runderground.onemonkey.org/',MACHINE=E.RUNDERGROUND_CAPROVER||'captmonkey';
-const run=(c,a,o={})=>execFileSync(c,a,{encoding:'utf8',stdio:['ignore','pipe','inherit'],timeout:15*60e3,...o});
+const run=(c,a,o={})=>{try{return execFileSync(c,a,{encoding:'utf8',stdio:'pipe',maxBuffer:1e8,timeout:15*60e3,...o})}
+  catch(e){const err=String(e.stderr||e.message).trim();console.error(err);throw Error(`${c}: ${err.match(/^\w*Error: .*/m)?.[0]||err.split('\n').pop()}`)}};
 const tell=m=>{console.log(m);if(E.RUNDERGROUND_NOTIFY&&!dry)try{run(E.RUNDERGROUND_NOTIFY,[m])}catch(e){console.error('message not sent:',e.message)}};
 fs.mkdirSync(INBOX,{recursive:true});fs.mkdirSync(TRACKS,{recursive:true});
 const state=fs.existsSync(STATEFILE)?JSON.parse(fs.readFileSync(STATEFILE,'utf8')):{},save=()=>{if(!dry)fs.writeFileSync(STATEFILE,JSON.stringify(state,null,1))};
@@ -15,7 +16,7 @@ function getPhotos(){ // only the picked ones, and only if they aren't here yet
   const want=()=>{const h=photosHere();return[...new Set(Object.values(picks()).flat())].filter(f=>!h.has(f))};
   const need=want();if(!need.length||!REMOTE)return;
   const list=STATE+'/photos.filter',years=[...new Set(need.map(f=>f.slice(4,8)))];
-  fs.writeFileSync(list,need.flatMap(f=>[`+ /${f}`,...years.map(y=>`+ /${y}/**/${f}`)]).join('\n')+'\n- *\n');
+  fs.writeFileSync(list,need.flatMap(f=>[`+ /${f}`,...years.flatMap(y=>[`+ /${y}/${f}`,`+ /${y}/**/${f}`])]).join('\n')+'\n- *\n');
   run('rclone',['copy',REMOTE+'Gallery/Camera',PHOTOS[0],'--filter-from',list]);console.log('photos fetched:',need.length-want().length,'of',need.length)}
 
 const files=d=>fs.readdirSync(d,{recursive:true}).map(String).filter(f=>fs.statSync(path.join(d,f)).isFile()).sort();
