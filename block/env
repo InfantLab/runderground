@@ -3,7 +3,6 @@ RUNDERGROUND_VAULT=/srv/brain/2_Areas/runderground
 RUNDERGROUND_TRACKS=/home/caddy/.local/share/runderground/tracks
 RUNDERGROUND_PHOTOS=/home/caddy/.local/share/runderground/photos
 RUNDERGROUND_REMOTE=onedrive:
-RUNDERGROUND_CAPROVER=captain-01
 RUNDERGROUND_NOTIFY=/home/caddy/assistant/bin/notify
 RUNDERGROUND_FETCH="python3 block/fetch-drive.py"
 # The name of the secret, not the secret

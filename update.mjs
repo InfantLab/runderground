@@ -1,10 +1,10 @@
 // Keep the site current: import new OpenTracks runs, rebuild, and publish if anything changed. Block runs this on a timer (see block/).
 // node update.mjs [--dry-run]   --dry-run builds but doesn't publish or message
-import fs from 'fs';import os from 'os';import path from 'path';import crypto from 'crypto';import {execFileSync,spawn} from 'child_process';import {fileURLToPath} from 'url';
+import fs from 'fs';import os from 'os';import path from 'path';import crypto from 'crypto';import {execFileSync} from 'child_process';import {fileURLToPath} from 'url';
 import {importRuns} from './import.mjs';import {picks} from './photos.mjs';import {TRACKS,PHOTOS} from './paths.mjs';
 process.chdir(path.dirname(fileURLToPath(import.meta.url)));
 const E=process.env,dry=process.argv.includes('--dry-run'),STATE=E.RUNDERGROUND_STATE||os.homedir()+'/.local/state/runderground',INBOX=STATE+'/inbox',STATEFILE=STATE+'/state.json';
-const REMOTE=E.RUNDERGROUND_REMOTE,SITE='https://runderground.onemonkey.org/',MACHINE=E.RUNDERGROUND_CAPROVER||'captmonkey';
+const REMOTE=E.RUNDERGROUND_REMOTE,SITE='https://runderground.onemonkey.org/',CAPROVER=E.RUNDERGROUND_CAPROVER||'https://captain.onemonkey.org';
 const run=(c,a,o={})=>{try{return execFileSync(c,a,{encoding:'utf8',stdio:'pipe',maxBuffer:1e8,timeout:15*60e3,...o})}
   catch(e){const err=String(e.stderr||e.message).trim();console.error(err);throw Error(`${c}: ${err.match(/^\w*Error: .*/m)?.[0]||err.split('\n').pop()}`)}};
 const tell=m=>{console.log(m);if(E.RUNDERGROUND_NOTIFY&&!dry)try{run(E.RUNDERGROUND_NOTIFY,[m])}catch(e){console.error('message not sent:',e.message)}};
@@ -25,15 +25,12 @@ function token(){ // read afresh each time, so changing it in Bitwarden is enoug
   try{t=execFileSync(E.RUNDERGROUND_SECRET_HELPER,[E.RUNDERGROUND_TOKEN_SECRET],{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:60e3}).trim()}
   catch(e){if(!/secret not found/.test(String(e.stderr)))throw Error('could not read Bitwarden Secrets Manager')}
   if(!t)throw Error(`the CapRover app token is not in Bitwarden Secrets Manager yet. Add it as ${E.RUNDERGROUND_TOKEN_SECRET}`);return t}
-function deploy(){run('tar',['-cf','deploy.tar','captain-definition','Dockerfile','dist']);
-  // An app token never expires and only works for this app; without one, fall back to the saved login. The token travels in the environment, not on the command line.
-  const key=token(),args=key?['deploy']:['deploy','-n',MACHINE,'-a','runderground','-t','deploy.tar'],env=key?{...E,CAPROVER_URL:E.CAPROVER_URL||'https://captain.onemonkey.org',CAPROVER_APP:'runderground',CAPROVER_TAR_FILE:'./deploy.tar'}:E;
-  return new Promise((ok,no)=>{ // the caprover CLI crashes on Node 26 if its input is closed, so give it an open pipe
-    const p=spawn('caprover',args,{stdio:['pipe','pipe','pipe'],env,shell:process.platform==='win32'}),t=setTimeout(()=>{why='CapRover took more than 5 minutes';p.kill()},5*60e3);let why;
-    const see=d=>{process.stdout.write(d);if(/not valid anymore|login again/i.test(d)){why='the CapRover login has expired';p.kill()}}; // it would wait for a password for ever
-    p.stdout.on('data',see);p.stderr.on('data',see);
-    p.on('error',no).on('exit',c=>{clearTimeout(t);c===0&&!why?ok():no(Error(why||'caprover deploy failed, code '+c))})})}
-async function live(html){for(let i=0;i<12;i++){if(await fetch(SITE,{cache:'no-store'}).then(r=>r.text(),()=>'')===html)return true;await new Promise(r=>setTimeout(r,5000))}return false}
+async function deploy(){ // straight to CapRover's API: its command-line tool stops to ask questions, which hangs an unattended job
+  const auth=token();if(!auth)throw Error('no CapRover app token');run('tar',['-cf','deploy.tar','captain-definition','Dockerfile','dist']);
+  const body=new FormData();body.set('sourceFile',new Blob([fs.readFileSync('deploy.tar')]),'deploy.tar');body.set('gitHash',run('git',['rev-parse','HEAD']).trim());
+  const r=await fetch(`${CAPROVER}/api/v2/user/apps/appData/runderground?detached=1`,{method:'POST',headers:{'x-namespace':'captain','x-captain-app-token':auth},body,signal:AbortSignal.timeout(5*60e3)}).catch(e=>{throw Error('CapRover upload failed: '+(e.cause?.code||e.message))});
+  const a=await r.json().catch(()=>({}));if(![100,101,102].includes(a.status))throw Error(`CapRover refused the upload: ${a.description||'HTTP '+r.status}`);console.log('CapRover:',a.description)}
+async function live(html){for(let i=0;i<48;i++){if(await fetch(SITE,{cache:'no-store'}).then(r=>r.text(),()=>'')===html)return true;await new Promise(r=>setTimeout(r,5000))}return false}
 
 try{
   if(E.RUNDERGROUND_FETCH)console.log(run('sh',['-c',E.RUNDERGROUND_FETCH],{env:{...E,INBOX}}).trim()||'no new files in Drive'); // puts new OpenTracks files in $INBOX
